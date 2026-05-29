@@ -1,0 +1,195 @@
+{
+  "profile_id": "https://github.com/mizcausevic-dev/pii-student-vault-contract-profile",
+  "profile_name": "Student PII Vault Contract Profile",
+  "profile_version": "0.1",
+  "based_on": {
+    "spec": "https://github.com/mizcausevic-dev/ai-procurement-decision-spec",
+    "spec_version": "0.3"
+  },
+  "description": "EdTech-specific profile of the AI Procurement Decision Card v0.3 vault contract. Names FERPA's personally identifiable information categories (34 CFR §99.3) AND COPPA's personal-information categories (16 CFR §312.2, refreshed 2025) as concrete data_vault_targets exemplars + per-category default retention_envelope rules a school district's procurement reviewer can sign without re-deriving them per vendor. Bridges school-as-agent COPPA consent + FERPA school-official-exception authorization into the same machine-readable contract.",
+  "compliance_reference": {
+    "us_frameworks": [
+      {"title": "FERPA — Family Educational Rights and Privacy Act",                 "url": "https://www.law.cornell.edu/uscode/text/20/1232g"},
+      {"title": "34 CFR Part 99 — FERPA implementing regulation",                    "url": "https://www.ecfr.gov/current/title-34/part-99"},
+      {"title": "34 CFR §99.3 — Personally identifiable information (definition)",   "url": "https://www.ecfr.gov/current/title-34/section-99.3"},
+      {"title": "COPPA — Children's Online Privacy Protection Act",                  "url": "https://www.law.cornell.edu/uscode/text/15/chapter-91"},
+      {"title": "16 CFR Part 312 — COPPA Rule (FTC final rule, 2025 refresh)",       "url": "https://www.federalregister.gov/d/2024-31269"},
+      {"title": "16 CFR §312.2 — Definitions",                                       "url": "https://www.ecfr.gov/current/title-16/section-312.2"},
+      {"title": "U.S. Department of Education PTAC — School Official Exception Guidance", "url": "https://studentprivacy.ed.gov/topic/school-official-exception"}
+    ],
+    "framework_choice_rule": "When a student is under 13 AND the AI tool collects personal information online, COPPA applies in addition to FERPA. School-as-agent consent under COPPA (16 CFR §312.5(c)(2)) is valid only for FERPA-purposes student use; commercial use by the vendor requires direct parental consent. The profile expects the buyer to declare which framework branch authorizes each data_vault_targets entry."
+  },
+  "language_guardrail": "This profile is readiness scaffolding for EdTech AI procurement decisions. It does not establish FERPA compliance, COPPA compliance, certify a vendor, or substitute for a Local Educational Agency's records-of-disclosure obligation under 34 CFR §99.32. Per-category retention defaults are starting points; LEA records-retention policy MUST be reconciled per district and per state.",
+  "ferpa_pii_categories": [
+    {
+      "ordinal": 1,
+      "label": "name-student",
+      "ferpa_citation": "34 CFR §99.3(a)",
+      "description": "The student's name",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Tokenize so longitudinal cohort analytics survive without raw PII; P7Y matches the typical LEA records-retention floor for student permanent records."
+    },
+    {
+      "ordinal": 2,
+      "label": "name-parent-or-family",
+      "ferpa_citation": "34 CFR §99.3(b)",
+      "description": "The name of the student's parent or other family members",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Tokenize — household-level analytics rejoin with hashed-household identifier; raw names are not load-bearing for AI tutoring."
+    },
+    {
+      "ordinal": 3,
+      "label": "address-student-or-family",
+      "ferpa_citation": "34 CFR §99.3(c)",
+      "description": "The address of the student or student's family",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Tokenize so geographic-cohort analytics survive (urbanicity, RUCA codes); raw address is rejoinable + rarely required."
+    },
+    {
+      "ordinal": 4,
+      "label": "personal-identifier",
+      "ferpa_citation": "34 CFR §99.3(d)",
+      "description": "A personal identifier, such as the student's Social Security number, student number, or biometric record",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Student number is the longitudinal join key for course progression + intervention tracking. Tokenize, retain for records-retention horizon. SSN: tokenize but discourage collection — most LEAs no longer use it as the student ID."
+    },
+    {
+      "ordinal": 5,
+      "label": "indirect-identifier",
+      "ferpa_citation": "34 CFR §99.3(e)",
+      "description": "Other indirect identifiers, such as the student's date of birth, place of birth, and mother's maiden name",
+      "default_redact_on_expiry": "hash",
+      "default_ttl": "P7Y",
+      "rationale": "Hash so cohort-level temporal analytics work; date of birth is uniquely re-identifying when joined with school + grade."
+    },
+    {
+      "ordinal": 6,
+      "label": "rejoinable-information",
+      "ferpa_citation": "34 CFR §99.3(f)",
+      "description": "Other information that, alone or in combination, is linked or linkable to a specific student that would allow a reasonable person in the school community, who does not have personal knowledge of the relevant circumstances, to identify the student with reasonable certainty",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Catch-all per the regulation — covers small-cohort scores, IEP narratives, behavior logs, and any free-text that re-identifies. Tokenize; defer to the more conservative of (a) this row and (b) the LEA's records-retention policy."
+    },
+    {
+      "ordinal": 7,
+      "label": "ed-record-targeted-request",
+      "ferpa_citation": "34 CFR §99.3(g)",
+      "description": "Information requested by a person whom the educational agency or institution reasonably believes knows the identity of the student to whom the education record relates",
+      "default_redact_on_expiry": "purge",
+      "default_ttl": "P30D",
+      "rationale": "Operational only — used during a specific records request; purge after the request closes."
+    }
+  ],
+  "coppa_pi_categories": [
+    {
+      "ordinal": 1,
+      "label": "first-and-last-name",
+      "coppa_citation": "16 CFR §312.2 (definition of 'personal information', (1))",
+      "description": "First and last name",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Same as FERPA name-student; consolidated."
+    },
+    {
+      "ordinal": 2,
+      "label": "home-or-physical-address",
+      "coppa_citation": "16 CFR §312.2 (2)",
+      "description": "A home or other physical address including street name and name of a city or town",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Same as FERPA address-student-or-family."
+    },
+    {
+      "ordinal": 3,
+      "label": "online-contact",
+      "coppa_citation": "16 CFR §312.2 (3)",
+      "description": "Online contact information, including email + IM screen name + VOIP identifier",
+      "default_redact_on_expiry": "purge",
+      "default_ttl": "P30D",
+      "rationale": "Operational — direct contact field, not load-bearing for ed analytics."
+    },
+    {
+      "ordinal": 4,
+      "label": "screen-or-username",
+      "coppa_citation": "16 CFR §312.2 (4)",
+      "description": "A screen or user name where it functions in the same manner as online contact information",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Screen name is the in-tool identifier — tokenize for course-thread continuity."
+    },
+    {
+      "ordinal": 5,
+      "label": "telephone-number",
+      "coppa_citation": "16 CFR §312.2 (5)",
+      "description": "Telephone number",
+      "default_redact_on_expiry": "purge",
+      "default_ttl": "P30D",
+      "rationale": "Operational — emergency contact only; not for AI training."
+    },
+    {
+      "ordinal": 6,
+      "label": "social-security-number",
+      "coppa_citation": "16 CFR §312.2 (6)",
+      "description": "Social Security number",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Discourage collection. If unavoidably collected, tokenize; never purge before records-retention horizon."
+    },
+    {
+      "ordinal": 7,
+      "label": "persistent-identifier-2025-refresh",
+      "coppa_citation": "16 CFR §312.2 (7), as refreshed 2025",
+      "description": "A persistent identifier that can be used to recognize a user over time and across different websites — including but not limited to cookies, IP addresses, processor or device serial numbers, unique device identifiers, biometric identifiers, and inferences from multiple persistent identifiers (per the 2025 refresh, biometric data + government IDs are now explicitly enumerated)",
+      "default_redact_on_expiry": "hash",
+      "default_ttl": "P30D",
+      "rationale": "Hash so cohort-level access analytics work without device tracking; 30-day retention reflects the 2025 refresh's narrower internal-operations-only carve-out."
+    },
+    {
+      "ordinal": 8,
+      "label": "photograph-video-audio",
+      "coppa_citation": "16 CFR §312.2 (8)",
+      "description": "A photograph, video, or audio file where the file contains a child's image or voice",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Tokenize the binary asset reference; raw media never reaches the AI training set without explicit parental authorization."
+    },
+    {
+      "ordinal": 9,
+      "label": "geolocation",
+      "coppa_citation": "16 CFR §312.2 (9)",
+      "description": "Geolocation information sufficient to identify street name and name of a city or town",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P30D",
+      "rationale": "Tokenize at city/town granularity; 30-day retention reflects narrower internal-operations carve-out."
+    },
+    {
+      "ordinal": 10,
+      "label": "vendor-or-third-party-info",
+      "coppa_citation": "16 CFR §312.2 (10)",
+      "description": "Information concerning the child or the parents of that child that the operator collects online from the child and combines with an identifier described above",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P7Y",
+      "rationale": "Combined-identifier records get the floor retention of the linked identifier (P7Y); breaking the combination requires explicit redact-on-expiry."
+    }
+  ],
+  "consent_basis_taxonomy": {
+    "convention": "Each data_vault_targets entry MUST declare which consent basis authorizes its retention. The buyer's Decision Card carries the consent_basis_declaration object once per Decision Card.",
+    "options": [
+      {"code": "ferpa-school-official",          "description": "FERPA school-official exception per 34 CFR §99.31(a)(1)(i)(B). Vendor must be under direct control of LEA + use limited to legitimate educational interest. Records-of-disclosure not required for school-official-exception under 34 CFR §99.32(d)(2)."},
+      {"code": "ferpa-parent-consent",            "description": "FERPA written consent from parent (or eligible student) per 34 CFR §99.30. Required for any disclosure outside the school-official exception scope."},
+      {"code": "coppa-school-as-agent",            "description": "COPPA school-as-agent consent per 16 CFR §312.5(c)(2). Valid only for FTC-defined educational purposes; vendor commercial use NOT authorized."},
+      {"code": "coppa-direct-parental-consent",    "description": "COPPA verifiable parental consent per 16 CFR §312.5(b). Required when school-as-agent consent does not cover the use."},
+      {"code": "directory-information-disclosure", "description": "FERPA directory-information per 34 CFR §99.37 — only categories the LEA has properly designated AND that parents have not opted out of."},
+      {"code": "judicial-order-or-subpoena",       "description": "Per 34 CFR §99.31(a)(9). Records-of-disclosure REQUIRED unless court order specifies non-disclosure."}
+    ]
+  },
+  "deletion_proof": {
+    "convention": "Each retention_envelope[] rule sets deletion_proof_uri and deletion_signer_key_uri so deletion receipts are ed25519-signed and append to a Suite audit-stream-py instance.",
+    "key_publication_convention": "Suggested JWK Set publication at /.well-known/keys/retention-signer.json on the LEA's domain."
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "decision_card_version": "0.3",
+  "decision_id": "SPRINGFIELD-DEC-2026-EDTECH-0014",
+  "issued_at": "2026-08-12T14:30:00Z",
+  "buyer": {
+    "name": "Springfield Public Schools",
+    "url": "https://springfield.k12.example/",
+    "lea_designation": "LEA",
+    "leagh_state_code": "IL",
+    "nces_district_id": "1700420",
+    "buyer_role": "district-level-procurement-decision-maker"
+  },
+  "subject": {
+    "device": "VendorY TutorAI",
+    "device_version": "3.4",
+    "vendor": {
+      "name": "VendorY Education, Inc.",
+      "url": "https://vendory.example/",
+      "ftc_safe_harbor_member": false
+    },
+    "intended_use": "AI-assisted personalized tutoring for grade 6-12 mathematics in standards-aligned curriculum sequences. Tool sees student work, attempts, hints requested, and time-on-task; emits formative assessment signals back to the teacher dashboard. Tool does NOT make placement, intervention-eligibility, or special-education-evaluation decisions.",
+    "student-population": {
+      "grade-range": "6-12",
+      "estimated-population": 8240,
+      "under-13-population": 1200,
+      "english-learner-population": 1640,
+      "iep-population": 980,
+      "504-plan-population": 410
+    },
+    "documents_reviewed": [
+      {"name": "VendorY TutorAI v3.4 Privacy Policy",          "url": "https://vendory.example/.well-known/legal/tutorai-3.4-privacy.html", "sha256": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"},
+      {"name": "VendorY TutorAI v3.4 Agent Card",             "url": "https://vendory.example/.well-known/agents/tutorai-3.4.json",         "sha256": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"},
+      {"name": "Illinois SOPPA contract addendum (Springfield ↔ VendorY)", "url": "https://springfield.k12.example/.well-known/contracts/vendory-soppa-addendum-2026.pdf", "sha256": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"}
+    ]
+  },
+  "consent_basis_declaration": [
+    {"applies_to_grade_range": "K-7",  "consent_basis": "coppa-school-as-agent",  "rationale": "Under-13 cohort; LEA invokes school-as-agent consent per 16 CFR §312.5(c)(2). Vendor commercial use NOT authorized per the addendum."},
+    {"applies_to_grade_range": "8-12", "consent_basis": "ferpa-school-official",  "rationale": "13+ cohort; FERPA school-official exception per 34 CFR §99.31(a)(1)(i)(B). VendorY is under direct LEA control via the SOPPA addendum + limited to legitimate educational interest."}
+  ],
+  "data_vault_targets": [
+    {
+      "field_id": "student.name.first",
+      "profile_category_code": "name-student",
+      "consent_basis": "coppa-school-as-agent",
+      "vendor_field_treatment": "tokenized",
+      "vendor_tokenization_uri": "https://vendory.example/.well-known/vault/tokenize/student-name",
+      "fields_authorized_to_vendor": ["student.tutoring.context", "student.thread.continuity"]
+    },
+    {
+      "field_id": "student.name.last",
+      "profile_category_code": "name-student",
+      "consent_basis": "coppa-school-as-agent",
+      "vendor_field_treatment": "tokenized",
+      "vendor_tokenization_uri": "https://vendory.example/.well-known/vault/tokenize/student-name",
+      "fields_authorized_to_vendor": ["student.tutoring.context", "student.thread.continuity"]
+    },
+    {
+      "field_id": "student.state_id",
+      "profile_category_code": "personal-identifier",
+      "consent_basis": "ferpa-school-official",
+      "vendor_field_treatment": "tokenized",
+      "vendor_tokenization_uri": "https://springfield.k12.example/.well-known/vault/tokenize/state-id",
+      "fields_authorized_to_vendor": ["student.longitudinal.join-key"]
+    },
+    {
+      "field_id": "student.date_of_birth",
+      "profile_category_code": "indirect-identifier",
+      "consent_basis": "coppa-school-as-agent",
+      "vendor_field_treatment": "hashed",
+      "vendor_tokenization_uri": "https://springfield.k12.example/.well-known/vault/hash/dob",
+      "fields_authorized_to_vendor": ["student.cohort.age-band"]
+    },
+    {
+      "field_id": "student.address.home",
+      "profile_category_code": "address-student-or-family",
+      "consent_basis": "ferpa-school-official",
+      "vendor_field_treatment": "tokenized",
+      "vendor_tokenization_uri": "https://springfield.k12.example/.well-known/vault/tokenize/address",
+      "fields_authorized_to_vendor": ["student.cohort.geographic-area-tokenized"]
+    },
+    {
+      "field_id": "student.ip_address",
+      "profile_category_code": "persistent-identifier-2025-refresh",
+      "consent_basis": "coppa-school-as-agent",
+      "vendor_field_treatment": "hashed",
+      "vendor_tokenization_uri": "https://vendory.example/.well-known/vault/hash/ip",
+      "fields_authorized_to_vendor": ["session.access-cohort"]
+    },
+    {
+      "field_id": "student.geolocation.city",
+      "profile_category_code": "geolocation",
+      "consent_basis": "coppa-school-as-agent",
+      "vendor_field_treatment": "tokenized",
+      "vendor_tokenization_uri": "https://springfield.k12.example/.well-known/vault/tokenize/geo-city",
+      "fields_authorized_to_vendor": ["student.cohort.geographic-area-tokenized"]
+    }
+  ],
+  "retention_envelope": [
+    {
+      "field_id": "student.name.first",
+      "ttl": "P7Y",
+      "ttl_basis": "Illinois SOPPA + Springfield records-retention policy floor for student permanent records",
+      "redact_on_expiry": "tokenize",
+      "deletion_proof_uri": "https://springfield.k12.example/.well-known/deletion-proof/student-name/",
+      "deletion_signer_key_uri": "https://springfield.k12.example/.well-known/keys/retention-signer.json#k-2026"
+    },
+    {
+      "field_id": "student.ip_address",
+      "ttl": "P30D",
+      "ttl_basis": "COPPA 2025 refresh internal-operations carve-out — IP is operational only beyond 30 days",
+      "redact_on_expiry": "hash",
+      "deletion_proof_uri": "https://vendory.example/.well-known/deletion-proof/ip/",
+      "deletion_signer_key_uri": "https://vendory.example/.well-known/keys/retention-signer.json#k-2026q3"
+    },
+    {
+      "field_id": "student.geolocation.city",
+      "ttl": "P30D",
+      "ttl_basis": "COPPA 2025 refresh — geolocation retention narrower than the floor PII categories",
+      "redact_on_expiry": "tokenize",
+      "deletion_proof_uri": "https://springfield.k12.example/.well-known/deletion-proof/geo/",
+      "deletion_signer_key_uri": "https://springfield.k12.example/.well-known/keys/retention-signer.json#k-2026"
+    }
+  ],
+  "decision": {
+    "status": "approved-with-conditions",
+    "rationale": "Springfield approves VendorY TutorAI v3.4 deployment for grade 6-12 mathematics subject to (a) the SOPPA contract addendum being countersigned + on file before the 2026-09-03 deployment date; (b) the 7 data_vault_targets above being implemented per the vendor_field_treatment column before any student data flows; (c) school-as-agent COPPA consent being honored such that NO use of under-13 student data outside the FTC-defined educational purposes occurs.",
+    "conditions": [
+      {
+        "id": "soppa-countersign",
+        "type": "contract-precondition",
+        "description": "SOPPA addendum countersigned + on file before 2026-09-03",
+        "owner": "Springfield General Counsel",
+        "active_from": "2026-08-12T00:00:00Z",
+        "review_at": "2026-09-03T00:00:00Z"
+      },
+      {
+        "id": "vault-implementation-verified",
+        "type": "implementation-precondition",
+        "description": "Each data_vault_targets[] entry's tokenize/hash treatment verified by Springfield's IT before student data flows. Verification artifact appended to the audit-stream.",
+        "owner": "Springfield IT Security Officer",
+        "active_from": "2026-08-12T00:00:00Z",
+        "review_at": "2026-09-01T00:00:00Z"
+      },
+      {
+        "id": "no-commercial-use-attestation",
+        "type": "vendor-attestation",
+        "description": "VendorY attests in writing that NO under-13 student data is used for commercial purposes outside the FTC-defined educational scope. Attestation renewed annually.",
+        "owner": "VendorY Privacy Officer",
+        "active_from": "2026-09-03T00:00:00Z",
+        "review_at": "2027-09-03T00:00:00Z"
+      }
+    ]
+  },
+  "publishing": {
+    "decision_uri": "https://springfield.k12.example/.well-known/decisions/SPRINGFIELD-DEC-2026-EDTECH-0014.json",
+    "audit_stream_event_kind": "decision_card.approved-with-conditions",
+    "signed_by_key_uri": "https://springfield.k12.example/.well-known/keys/decision-signer.json#k-2026q3"
+  }
+}
